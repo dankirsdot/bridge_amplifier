@@ -1,0 +1,11 @@
+[project]
+name = "bridge-amplifier"
+version = "0.1.0"
+description = "Mojo reimplementation of Ling (2019) two-port dynamic stiffness model for bridge-type flexure amplifiers"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "matplotlib>=3.11.1",
+    "mojo>=1.0.0b2",
+    "numpy>=2.5.1",
+]
