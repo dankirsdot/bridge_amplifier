@@ -13,7 +13,7 @@ Usage:
     var results = sweep_rhombic_theta(...)
     plot_sweep_1d(
         results,
-        "results_paper/fig6_aligned.png",
+        "results_paper/fig6_aligned",
         title_prefix="Aligned Amplifier",
     )
 """
@@ -23,10 +23,52 @@ from sweeps import Sweep1DResults
 from references import RhombicComparisonResults, ParallelComparisonResults
 
 
-def configure_matplotlib_latex() raises:
+def save_figure(plt: PythonObject, base_path: String, dpi: Int = 600) raises:
     """
-    Enable LaTeX text rendering for all subsequent matplotlib figures.
+    Save the current matplotlib figure as PNG and SVG.
 
+    Args:
+        plt: matplotlib.pyplot module.
+        base_path: Path without extension (e.g. "results_paper/fig4_rhombic").
+        dpi: Resolution for the PNG (SVG is vector and ignores dpi).
+    """
+    var png_path = base_path + ".png"
+    var svg_path = base_path + ".svg"
+    plt.savefig(png_path, dpi=dpi)
+    plt.savefig(svg_path)
+    print("Saved:", png_path, "and", svg_path)
+
+
+def configure_matplotlib_design() raises:
+    """
+    Enable LaTeX text rendering for design exploration figures.
+
+    Requires a system LaTeX install (pdflatex and common packages).
+    """
+    var plt = Python.import_module("matplotlib.pyplot")
+    var mpl = Python.import_module("matplotlib")
+    # Headless-safe backend before creating figures.
+    try:
+        mpl.use("Agg")
+    except e:
+        pass
+    plt.rcParams["text.usetex"] = True
+    plt.rcParams["font.family"] = "serif"
+    plt.rcParams["font.size"] = 20
+    plt.rcParams["axes.labelsize"] = 24
+    plt.rcParams["axes.titlesize"] = 16
+    plt.rcParams["legend.fontsize"] = 24
+    plt.rcParams["xtick.labelsize"] = 20
+    plt.rcParams["ytick.labelsize"] = 20
+    # amsmath helps \mathrm and related macros in labels.
+    plt.rcParams["text.latex.preamble"] = r"\usepackage{amsmath}"
+
+
+def configure_matplotlib_paper() raises:
+    """
+    Enable LaTeX text rendering for paper validation figures.
+
+    Same setup as design, with compact font sizes from the last commit.
     Requires a system LaTeX install (pdflatex and common packages).
     """
     var plt = Python.import_module("matplotlib.pyplot")
@@ -48,7 +90,6 @@ def configure_matplotlib_latex() raises:
 
 
 def _axis_label_from_param(param_name: String, param_unit: String) -> String:
-    """Map sweep param name/unit to a LaTeX axis label (ASCII source, TeX symbols)."""
     if param_name == "theta":
         return r"$\theta$ (deg)"
     if param_name == "H":
@@ -71,13 +112,14 @@ def plot_sweep_1d(
 
     Args:
         results: Sweep1DResults from any sweep function.
-        filename: Output path (e.g. "results_paper/fig6_aligned.png").
+        filename: Output path without extension (e.g. "results_paper/fig6_aligned").
+            Writes both `.png` and `.svg`.
         title_prefix: Optional prefix for subplot titles.
 
     Raises:
         If matplotlib or LaTeX is unavailable or plotting fails.
     """
-    configure_matplotlib_latex()
+    configure_matplotlib_paper()
     var plt = Python.import_module("matplotlib.pyplot")
     var builtins = Python.import_module("builtins")
 
@@ -142,8 +184,7 @@ def plot_sweep_1d(
     ax3.legend(legend_c)
 
     plt.tight_layout()
-    plt.savefig(filename)
-    print("Plot saved to", filename)
+    save_figure(plt, filename)
     _ = plt.close(fig)
 
 
@@ -163,9 +204,9 @@ def plot_rhombic_with_comparisons(
     Args:
         results: From `sweep_rhombic_theta`.
         comparisons: From `generate_rhombic_comparisons`.
-        filename: Output path for the PNG.
+        filename: Output path without extension; writes `.png` and `.svg`.
     """
-    configure_matplotlib_latex()
+    configure_matplotlib_paper()
     var plt = Python.import_module("matplotlib.pyplot")
     var builtins = Python.import_module("builtins")
 
@@ -229,8 +270,7 @@ def plot_rhombic_with_comparisons(
     ax3.legend(legend_c)
 
     plt.tight_layout()
-    plt.savefig(filename)
-    print("Plot saved to", filename)
+    save_figure(plt, filename)
     _ = plt.close(fig)
 
 
@@ -250,9 +290,9 @@ def plot_parallel_with_comparisons(
     Args:
         results: From `sweep_parallel_H`.
         comparisons: From `generate_parallel_comparisons`.
-        filename: Output path for the PNG.
+        filename: Output path without extension; writes `.png` and `.svg`.
     """
-    configure_matplotlib_latex()
+    configure_matplotlib_paper()
     var plt = Python.import_module("matplotlib.pyplot")
     var builtins = Python.import_module("builtins")
 
@@ -320,6 +360,5 @@ def plot_parallel_with_comparisons(
     ax3.legend(legend_c)
 
     plt.tight_layout()
-    plt.savefig(filename)
-    print("Plot saved to", filename)
+    save_figure(plt, filename)
     _ = plt.close(fig)

@@ -12,9 +12,9 @@ Usage:
 
 Outputs under results_paper/ (created if missing):
     - Console: single-point analysis results
-    - fig4_rhombic.png: rhombic amplifier sweep (Figure 4)
-    - fig5_parallel.png: parallel amplifier sweep (Figure 5)
-    - fig6_aligned.png: aligned amplifier sweep (Figure 6)
+    - fig4_rhombic.png/.svg: rhombic amplifier sweep (Figure 4)
+    - fig5_parallel.png/.svg: parallel amplifier sweep (Figure 5)
+    - fig6_aligned.png/.svg: aligned amplifier sweep (Figure 6)
 """
 
 from std.math import pi, tan
@@ -77,10 +77,6 @@ def example_rhombic_single_point():
     Rough kinematic check: ratio ~= 2 * cot(10 deg) ~= 11.3 (single-sided).
     The full model is typically somewhat lower.
     """
-    print("\n" + "=" * 60)
-    print("Rhombic Amplifier Single-Point Analysis (Section 3.1)")
-    print("=" * 60)
-
     var theta_deg = 10.0
     var geom = rhombic_default(
         L=15.0e-3,
@@ -96,7 +92,7 @@ def example_rhombic_single_point():
         mat, geom, output_mass, input_mass=0.0, single_sided=True
     )
 
-    print("Parameters: theta =", theta_deg, "deg")
+    print("Rhombic single-point (Section 3.1), theta =", theta_deg, "deg")
     print(
         "Expected ratio (approx 2*cot theta):",
         2.0 / tan(theta_deg * pi / 180.0),
@@ -106,10 +102,6 @@ def example_rhombic_single_point():
 
 def example_rhombic_sweep() raises:
     """Theta sweep for rhombic amplifier (Figure 4)."""
-    print("\n" + "=" * 60)
-    print("Generating Figure 4 (Rhombic Amplifier Sweep)...")
-    print("=" * 60)
-
     var config = make_rhombic_config(
         L=15.0e-3,
         h=1.0e-3,
@@ -129,7 +121,7 @@ def example_rhombic_sweep() raises:
         num_steps=500,
         single_sided=True,
         input_mass=0.0,
-        verbose=True,
+        verbose=False,
     )
 
     var theta_values = get_theta_values(results)
@@ -146,7 +138,7 @@ def example_rhombic_sweep() raises:
         plot_rhombic_with_comparisons(
             results,
             comparisons,
-            filename=results_path("fig4_rhombic.png"),
+            filename=results_path("fig4_rhombic"),
         )
     except e:
         print("Plotting error:", e)
@@ -159,10 +151,6 @@ def example_rhombic_sweep() raises:
 
 def example_parallel_single_point():
     """Single-point parallel amplifier at equivalent theta = 10 deg."""
-    print("\n" + "=" * 60)
-    print("Parallel Amplifier Single-Point Analysis (Section 3.2)")
-    print("=" * 60)
-
     var L_flex = 3.0e-3
     var L_link = 9.0e-3
     var h_flex = 0.5e-3
@@ -187,7 +175,7 @@ def example_parallel_single_point():
     var results = compute_results(mat, geom, output_mass, single_sided=True)
 
     print(
-        "Parameters: equivalent theta =",
+        "Parallel single-point (Section 3.2), equivalent theta =",
         theta_target,
         "deg, H =",
         H * 1e3,
@@ -198,10 +186,6 @@ def example_parallel_single_point():
 
 def example_parallel_sweep() raises:
     """H sweep for parallel amplifier (Figure 5)."""
-    print("\n" + "=" * 60)
-    print("Generating Figure 5 (Parallel Amplifier Sweep)...")
-    print("=" * 60)
-
     var L_flex = 3.0e-3
     var L_link = 9.0e-3
     var h_flex = 0.5e-3
@@ -228,7 +212,7 @@ def example_parallel_sweep() raises:
         num_steps=500,
         single_sided=True,
         input_mass=0.0,
-        verbose=True,
+        verbose=False,
     )
 
     var H_values = get_H_values_meters(results)
@@ -249,7 +233,7 @@ def example_parallel_sweep() raises:
         plot_parallel_with_comparisons(
             results,
             comparisons,
-            filename=results_path("fig5_parallel.png"),
+            filename=results_path("fig5_parallel"),
         )
     except e:
         print("Plotting error:", e)
@@ -262,10 +246,6 @@ def example_parallel_sweep() raises:
 
 def example_aligned_sweep() raises:
     """Theta sweep for aligned amplifier (Figure 6)."""
-    print("\n" + "=" * 60)
-    print("Generating Figure 6 (Aligned Amplifier Sweep)...")
-    print("=" * 60)
-
     var config = make_aligned_config(
         L_flex=3.0e-3,
         L_link=9.0e-3,
@@ -286,13 +266,13 @@ def example_aligned_sweep() raises:
         num_steps=100,
         single_sided=True,
         input_mass=0.0,
-        verbose=True,
+        verbose=False,
     )
 
     try:
         plot_sweep_1d(
             results,
-            results_path("fig6_aligned.png"),
+            results_path("fig6_aligned"),
             "Aligned Amplifier",
         )
     except e:
@@ -308,22 +288,9 @@ def main() raises:
     """Run paper Section 3 validation and write figures to results_paper/."""
     ensure_results_dir()
 
-    print("\n" + "#" * 70)
-    print("#  FLEXURE AMPLIFIER LIBRARY - PAPER VALIDATION")
-    print("#  Plots -> ", RESULTS_DIR, "/")
-    print("#" * 70)
-
     example_rhombic_single_point()
     example_parallel_single_point()
 
     example_rhombic_sweep()
     example_parallel_sweep()
     example_aligned_sweep()
-
-    print("\n" + "#" * 70)
-    print("#  ALL EXAMPLES COMPLETE")
-    print("#" * 70)
-    print("\nGenerated plots in", RESULTS_DIR, "/:")
-    print("  - fig4_rhombic.png  (Rhombic amplifier, Figure 4)")
-    print("  - fig5_parallel.png (Parallel amplifier, Figure 5)")
-    print("  - fig6_aligned.png  (Aligned amplifier, Figure 6)")

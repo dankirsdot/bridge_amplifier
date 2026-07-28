@@ -22,13 +22,13 @@ uv sync
 uv run mojo run paper.mojo
 ```
 
-Section 3 single-point checks and parameter sweeps. This writes three plots to `results_paper/` that are almost identical to the figures in the paper:
+Section 3 single-point checks and parameter sweeps. This writes three figures to `results_paper/` (each as PNG and SVG) that are almost identical to the figures in the paper:
 
-| File | Paper | Content |
-|------|-------|---------|
-| `fig4_rhombic.png` | Fig. 4 | theta sweep + literature comparisons |
-| `fig5_parallel.png` | Fig. 5 | *H* sweep + comparisons |
-| `fig6_aligned.png` | Fig. 6 | aligned theta sweep |
+| Image File | Paper | Content |
+|------------|-------|---------|
+| `fig4_rhombic` | Fig. 4 | theta sweep + literature comparisons |
+| `fig5_parallel` | Fig. 5 | *H* sweep + comparisons |
+| `fig6_aligned` | Fig. 6 | aligned theta sweep |
 
 ## Design exploration
 
@@ -38,7 +38,9 @@ uv run mojo run design.mojo
 
 This is not part of the paper. I used the original method and built an extra tool around it to evaluate my custom piezo-driven layouts (based on a [SCL070718](https://www.piezodrive.com/product/7x7x18mm-closed-loop-stack-actuator-scl070718/) piezo stack, negative theta for preload, multi-material sweeps over angle and flexure thickness). Contours are written to `results_design/`.
 
-Edit `design.mojo` to change the study: sweep bounds and resolution, constraints, and plot colormap are module-level `comptime` constants; which structures and materials run is set in `main()`.
+Each design metric is a separate square colormap (PNG+SVG): amplification ratio \(R\), input/output stiffness, effective ratio \(R_{\mathrm{eff}}\), natural frequencies \(f_1\)–\(f_3\), and output force \(F_{\mathrm{out}}\). Parallel layouts also get an \(H\)-axis variant of each figure.
+
+Edit `design.mojo` to change the study: sweep bounds and resolution and plot colormap are module-level `comptime` constants; which structures and materials run is set in `main()`.
 
 ## Layout
 
